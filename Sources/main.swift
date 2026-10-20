@@ -13,6 +13,7 @@ final class AppController: NSObject, NSApplicationDelegate {
     private let speller = NaverSpeller()
     private let panel = ResultPanel()
     private var savedClipboard: Clipboard.Snapshot?
+    private var copiedChangeCount: Int?
     private var pasteBack = true
     private var token = 0
 
@@ -77,6 +78,7 @@ final class AppController: NSObject, NSApplicationDelegate {
                     self.enableModalKeys()
                     return
                 }
+                self.copiedChangeCount = NSPasteboard.general.changeCount
                 self.start(text, pasteBack: true)
             }
         }
@@ -115,6 +117,7 @@ final class AppController: NSObject, NSApplicationDelegate {
     private func apply(_ text: String) {
         let saved = savedClipboard
         savedClipboard = nil
+        copiedChangeCount = nil
         hidePanel()
         Clipboard.set(text)
         guard pasteBack else { return }
@@ -126,7 +129,10 @@ final class AppController: NSObject, NSApplicationDelegate {
 
     private func close(restoreClipboard: Bool) {
         hidePanel()
-        if restoreClipboard { self.restoreClipboard() }
+        // 창이 떠 있는 동안 캡처·복사 등으로 클립보드가 바뀌었으면 복원 생략
+        let untouched = copiedChangeCount == nil || NSPasteboard.general.changeCount == copiedChangeCount
+        copiedChangeCount = nil
+        if restoreClipboard, untouched { self.restoreClipboard() } else { savedClipboard = nil }
     }
 
     private func hidePanel() {
