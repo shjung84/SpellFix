@@ -251,13 +251,17 @@ final class ResultPanel: NSPanel {
         tv.window?.invalidateCursorRects(for: tv)
     }
 
-    /// 상단 위치 고정한 채 크기 갱신. 처음엔 마우스 근처에 표시
+    /// 상단 위치 고정한 채 크기 갱신. 화면 밖으로 나가면 안쪽으로 이동. 처음엔 마우스 근처에 표시
     private func present() {
         contentView?.layoutSubtreeIfNeeded()
         let size = stack.fittingSize
         if isVisible {
-            let top = frame.maxY
-            setFrame(NSRect(x: frame.minX, y: top - size.height, width: size.width, height: size.height), display: true)
+            var y = frame.maxY - size.height
+            // 아래로 커지다 화면 밖으로 잘리면 위로 밀어 올림
+            if let vf = (screen ?? NSScreen.main)?.visibleFrame {
+                y = min(max(y, vf.minY + 8), vf.maxY - size.height - 8)
+            }
+            setFrame(NSRect(x: frame.minX, y: y, width: size.width, height: size.height), display: true)
         } else {
             let m = NSEvent.mouseLocation
             let screen = NSScreen.screens.first { NSMouseInRect(m, $0.frame, false) } ?? NSScreen.main
