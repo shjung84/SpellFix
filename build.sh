@@ -9,8 +9,10 @@ OBJ="build/obj"
 rm -rf "$APP" "$OBJ"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$OBJ"
 
-for arch in arm64 x86_64; do
-  swiftc -O -target "$arch-apple-macos11.0" Sources/*.swift -o "$OBJ/SpellFix-$arch" -framework AppKit -framework Carbon
+# 현재 CLT 는 인텔용 호환 라이브러리 미포함 → 인텔은 macOS 13 이상
+for t in arm64:11.0 x86_64:13.0; do
+  arch=${t%%:*}
+  swiftc -O -target "$arch-apple-macos${t#*:}" Sources/*.swift -o "$OBJ/SpellFix-$arch" -framework AppKit -framework Carbon
 done
 lipo -create "$OBJ"/SpellFix-* -output "$APP/Contents/MacOS/SpellFix"
 rm -rf "$OBJ"
@@ -27,9 +29,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>com.jsh.spellfix</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.1</string>
-  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>1.2</string>
+  <key>CFBundleVersion</key><string>3</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>LSMinimumSystemVersionByArchitecture</key><dict><key>x86_64</key><string>13.0</string></dict>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
 </dict>
