@@ -29,8 +29,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>com.jsh.spellfix</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.2</string>
-  <key>CFBundleVersion</key><string>3</string>
+  <key>CFBundleShortVersionString</key><string>1.3</string>
+  <key>CFBundleVersion</key><string>4</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>LSMinimumSystemVersionByArchitecture</key><dict><key>x86_64</key><string>13.0</string></dict>
   <key>LSUIElement</key><true/>
@@ -61,7 +61,7 @@ cat > "$STAGE/설치 안내.txt" <<'TXT'
    (목록에 없으면 + 눌러서 추가)
 4. (선택) 시스템 설정 → 일반 → 로그인 항목에 추가하면 부팅 시 자동 실행
 
-설치되면 화면 위 메뉴바에 abc 아이콘이 보임.
+설치되면 화면 위 메뉴바에 '맞' 아이콘이 보임.
 자세한 설명: https://github.com/shjung84/SpellFix
 
 사용법: 아무 앱에서나 텍스트 선택 → ⌥⌘K → ↵ 적용 / esc 취소

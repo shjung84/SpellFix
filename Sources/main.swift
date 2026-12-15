@@ -8,8 +8,11 @@ private enum HotKeyID {
     static let cancel: UInt32 = 4
 }
 
-final class AppController: NSObject, NSApplicationDelegate {
+final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
+    private let updater = Updater()
+    private let versionItem = NSMenuItem(title: "버전 \(Updater.current)", action: nil, keyEquivalent: "")
+    private let updateItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let speller = NaverSpeller()
     private let panel = ResultPanel()
     private var savedClipboard: Clipboard.Snapshot?
@@ -33,12 +36,9 @@ final class AppController: NSObject, NSApplicationDelegate {
 
     private func setupStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let img = NSImage(systemSymbolName: "textformat.abc", accessibilityDescription: "맞춤법 검사") {
-            img.isTemplate = true
-            statusItem.button?.image = img
-        } else {
-            statusItem.button?.title = "맞"
-        }
+        // 앱 아이콘과 같은 '맞' 글자. 입력 소스 표시(Abc)와 구분 목적
+        statusItem.button?.attributedTitle = NSAttributedString(string: "맞", attributes: [.font: NSFont.systemFont(ofSize: 14, weight: .bold)])
+        statusItem.button?.setAccessibilityLabel("맞춤법 검사")
 
         let menu = NSMenu()
         let check = NSMenuItem(title: "선택한 텍스트 검사", action: #selector(checkSelectionFromMenu), keyEquivalent: "k")
@@ -48,9 +48,41 @@ final class AppController: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "손쉬운 사용 권한 설정…", action: #selector(openAccessibility), keyEquivalent: ""))
         menu.addItem(.separator())
+        versionItem.isEnabled = false
+        updateItem.action = #selector(openUpdate)
+        updateItem.isHidden = true
+        menu.addItem(versionItem)
+        menu.addItem(updateItem)
+        menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "종료", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         menu.items.forEach { if $0.action != #selector(NSApplication.terminate(_:)) { $0.target = self } }
+        menu.autoenablesItems = false
+        menu.delegate = self
         statusItem.menu = menu
+        checkUpdate()
+    }
+
+    // MARK: 업데이트 확인
+
+    func menuWillOpen(_ menu: NSMenu) { checkUpdate() }
+
+    private func checkUpdate() {
+        updater.checkIfNeeded { [weak self] in self?.refreshVersionItems() }
+    }
+
+    private func refreshVersionItems() {
+        if let r = updater.newer {
+            versionItem.title = "버전 \(Updater.current)"
+            updateItem.title = "새 버전 v\(r.version) 받기…"
+            updateItem.isHidden = false
+        } else {
+            versionItem.title = "버전 \(Updater.current) · 최신 버전 사용 중"
+            updateItem.isHidden = true
+        }
+    }
+
+    @objc private func openUpdate() {
+        if let url = updater.newer?.url { NSWorkspace.shared.open(url) }
     }
 
     // MARK: 검사 시작
